@@ -31,9 +31,9 @@ fn lmots_leaf(seed: u64, q: i64) -> u64 {
     return lms_hash(D_LEAF, seed, q, acc, 0);
 }
 
-// Build complete Merkle tree array (1-indexed, size up to 16 for height <= 3)
-fn build_tree(seed: u64, height: i64) -> u64[16] {
-    var t: u64[16] = [0; 16];
+// Build complete Merkle tree array (1-indexed, padded to 32 slots for safe mutant boundary check)
+fn build_tree(seed: u64, height: i64) -> u64[32] {
+    var t: u64[32] = [0; 32];
     let n_leaves = 1 << height;
     for q in 0..n_leaves {
         t[n_leaves + q] = lmots_leaf(seed, q);
