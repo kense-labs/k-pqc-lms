@@ -22,5 +22,15 @@ fn main() {
     var st2 = pqc_lms::init_lms(2, 0xCAFEBABE);
     let r0 = pqc_lms::advance_lms(st2, 0x1000);
     assert(r0.ok && r0.used_leaf == 0 && st.q == 4);
+
+    st2.q = -1;
+    let rneg = pqc_lms::advance_lms(st2, 0x1001);
+    assert(!rneg.ok && rneg.rc == 1);
+    st2.q = 1;
+    st2.root ^= 1;
+    let rbadroot = pqc_lms::advance_lms(st2, 0x1002);
+    assert(!rbadroot.ok && rbadroot.rc == 3 && !rbadroot.path_verified);
+    assert(pqc_lms::lms_diagnostic(3) == "LMS Merkle authentication path root verification failed");
+    assert(pqc_lms::lms_diagnostic(99) == "unknown lms error");
     print("E2E OK");
 }
