@@ -1,6 +1,6 @@
 # k-pqc-lms
 
-K2012 · 有状态哈希签名 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K2012 · 有状态哈希签名 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 RFC 8554 LMS/HSS 有状态哈希签名：严格单调叶索引推进、状态耗尽保护 (q >= 2^h)、RFC 8554 域前缀 (D_LEAF/D_INTR) 及 Merkle 认证路径校验。
 
@@ -11,7 +11,7 @@ RFC 8554 LMS/HSS 有状态哈希签名：严格单调叶索引推进、状态耗
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import pqc_lms;`：
 
 ```sh
-k add kense-labs/k-pqc-lms --version "^0.1.0"
+k add kense-labs/k-pqc-lms --version "^0.1.1"
 k lock
 k audit
 ```
