@@ -1,4 +1,4 @@
-namespace core;
+namespace pqc_lms_core;
 
 import std;
 

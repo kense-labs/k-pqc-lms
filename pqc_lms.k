@@ -1,7 +1,7 @@
 namespace pqc_lms;
 
 import std;
-import .internal.core;
+import .internal.pqc_lms_core;
 
 struct LmsState {
     height:      i64  = 0,
@@ -33,7 +33,7 @@ fn init_lms(height: i64, seed: u64) -> LmsState {
     if height != 2 && height != 3 {
         return LmsState { initialized: false, .. };
     }
-    let tree = core::build_tree(seed, height);
+    let tree = pqc_lms_core::build_tree(seed, height);
     return LmsState {
         height:      height,
         q:           0,
@@ -59,19 +59,19 @@ fn advance_lms(st: LmsState&, msg_hash: u64) -> LmsAdvanceResult {
     // Commit monotonic increment BEFORE producing signature material
     st.q = leaf_q + 1;
 
-    let tree = core::build_tree(st.seed, st.height);
+    let tree = pqc_lms_core::build_tree(st.seed, st.height);
     var path: u64[4] = [0; 4];
     var node_num = (1 << st.height) + leaf_q;
     for lvl in 0..st.height {
         path[lvl] = tree[node_num ^ 1];
         node_num /= 2;
     }
-    let leaf_val = core::lmots_leaf(st.seed, leaf_q);
-    let rec_root = core::verify_auth_path(st.seed, st.height, leaf_q, leaf_val, path);
+    let leaf_val = pqc_lms_core::lmots_leaf(st.seed, leaf_q);
+    let rec_root = pqc_lms_core::verify_auth_path(st.seed, st.height, leaf_q, leaf_val, path);
     if rec_root != st.root {
         return LmsAdvanceResult { ok: false, rc: 3, used_leaf: leaf_q, next_q: st.q, path_verified: false, .. };
     }
-    let tag = core::lms_hash(core::D_MESG, st.seed, leaf_q, msg_hash, leaf_val);
+    let tag = pqc_lms_core::lms_hash(pqc_lms_core::D_MESG, st.seed, leaf_q, msg_hash, leaf_val);
     return LmsAdvanceResult {
         ok:            true,
         rc:            0,
