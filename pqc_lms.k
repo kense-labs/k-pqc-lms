@@ -29,7 +29,7 @@ fn lms_diagnostic(rc: i64) -> const u8[:] {
     return "unknown lms error";
 }
 
-fn init_lms(height: i64, seed: u64) -> LmsState {
+inline fn init_lms(height: i64, seed: u64) -> LmsState {
     if height != 2 && height != 3 {
         return LmsState { initialized: false, .. };
     }
@@ -45,7 +45,7 @@ fn init_lms(height: i64, seed: u64) -> LmsState {
 }
 
 // Strictly monotonic LMS state advancement with zero leaf reuse and auth-path verification
-fn advance_lms(st: LmsState&, msg_hash: u64) -> LmsAdvanceResult {
+inline fn advance_lms(st: LmsState&, msg_hash: u64) -> LmsAdvanceResult {
     if !st.initialized || (st.height != 2 && st.height != 3) {
         return LmsAdvanceResult { ok: false, rc: 1, .. };
     }
@@ -61,12 +61,13 @@ fn advance_lms(st: LmsState&, msg_hash: u64) -> LmsAdvanceResult {
 
     let tree = pqc_lms_core::build_tree(st.seed, st.height);
     var path: u64[4] = [0; 4];
-    var node_num = (1 << st.height) + leaf_q;
+    let n_leaves = 1 << st.height;
+    var node_num = n_leaves + leaf_q;
+    let leaf_val = tree[node_num & 15];
     for lvl in 0..st.height {
-        path[lvl] = tree[node_num ^ 1];
-        node_num /= 2;
+        path[lvl & 3] = tree[(node_num ^ 1) & 15];
+        node_num >>= 1;
     }
-    let leaf_val = pqc_lms_core::lmots_leaf(st.seed, leaf_q);
     let rec_root = pqc_lms_core::verify_auth_path(st.seed, st.height, leaf_q, leaf_val, path);
     if rec_root != st.root {
         return LmsAdvanceResult { ok: false, rc: 3, used_leaf: leaf_q, next_q: st.q, path_verified: false, .. };
